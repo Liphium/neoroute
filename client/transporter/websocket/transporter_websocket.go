@@ -16,18 +16,40 @@ import (
 	ws "github.com/coder/websocket"
 )
 
+// Config holds optional configuration for the WebSocket client transporter.
+type Config struct {
+	// ReadLimit sets the maximum number of bytes to read for a single WebSocket message.
+	// Zero uses coder/websocket's default (32 KiB). A negative value disables the limit.
+	ReadLimit int64
+}
+
 type WebSocketTransporter struct {
 	conn      *ws.Conn
 	done      chan struct{}
 	client    *client.Client
+	config    Config
 	sendMutex sync.Mutex
 }
 
 // NewWebSocketTransporter creates a new transporter for connecting to the server over WebSocket.
-func NewWebSocketTransporter(c *client.Client) *WebSocketTransporter {
+func NewWebSocketTransporter(c *client.Client, config ...Config) *WebSocketTransporter {
+	var cfg Config
+	if len(config) > 0 {
+		cfg = config[0]
+	}
 	return &WebSocketTransporter{
 		client:    c,
+		config:    cfg,
 		sendMutex: sync.Mutex{},
+	}
+}
+
+// SetReadLimit updates the read limit used for incoming WebSocket messages.
+// If already connected, it also applies immediately to the active connection.
+func (w *WebSocketTransporter) SetReadLimit(limit int64) {
+	w.config.ReadLimit = limit
+	if w.conn != nil {
+		w.conn.SetReadLimit(limit)
 	}
 }
 
@@ -62,6 +84,9 @@ func (w *WebSocketTransporter) Connect(url *url.URL) (chan struct{}, error) {
 
 		return nil, fmt.Errorf("failed to connect to websocket server: %v", err)
 	}
+	if w.config.ReadLimit != 0 {
+		conn.SetReadLimit(w.config.ReadLimit)
+	}
 	w.conn = conn
 	w.client.SetSendFunc(func(data []byte) error {
 		w.sendMutex.Lock()
@@ -76,6 +101,9 @@ func (w *WebSocketTransporter) Connect(url *url.URL) (chan struct{}, error) {
 
 // Close closes the WebSocket connection.
 func (w *WebSocketTransporter) Close() error {
+	if w.conn == nil {
+		return nil
+	}
 	return w.conn.Close(ws.StatusNormalClosure, "")
 }
 
