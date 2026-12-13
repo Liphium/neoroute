@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0-rc.2](https://github.com/Liphium/neoroute/compare/client/transporter/websocket/v2.0.0-rc.1...client/transporter/websocket/v2.0.0-rc.2) (2026-12-13)
+
+
+### Features
+
+* **client/websocket:** add configurable ReadLimit to WebSocketTransporter ([#64](https://github.com/Liphium/neoroute/issues/64)) ([29a0162](https://github.com/Liphium/neoroute/commit/29a016243911e147988a79e3dd40ff84d769bff8))
+
 ## [2.0.0-rc.1](https://github.com/Liphium/neoroute/compare/client/transporter/websocket/v1.0.2...client/transporter/websocket/v2.0.0-rc.1) (2026-11-08)
 
 
