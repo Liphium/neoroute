@@ -100,10 +100,11 @@ func NewTransporter[D any](router *neoroute.Router[D], config Config[D]) (http.H
 				fn()
 			}
 		}()
-		if resp != nil {
-			_, err := w.Write(resp)
-			if err != nil {
-				neoroute.Logger.Info("failed to send http response", "err", err)
+		for _, b := range resp {
+			if _, err := w.Write(b); err !=
+				nil {
+				neoroute.Logger.Error("failed to write http response", "err", err)
+				return
 			}
 		}
 	}

@@ -2,6 +2,7 @@ package websocket_transporter
 
 import (
 	"context"
+	"net"
 	"slices"
 	"sync"
 	"time"
@@ -9,6 +10,8 @@ import (
 	"github.com/Liphium/neoroute/v2"
 	"github.com/coder/websocket"
 )
+
+var _ neoroute.Adapter = &WebSocketAdapter{}
 
 type WebSocketAdapter struct {
 	conn            *websocket.Conn
@@ -23,12 +26,14 @@ type WebSocketAdapter struct {
 }
 
 // ONLY USE THIS WHEN IMPLEMENTING A TRANSPORTER.
-func (a *WebSocketAdapter) Send(b []byte) error {
+func (a *WebSocketAdapter) Send(bufs net.Buffers) error {
 	a.sendMutex.Lock()
 	defer a.sendMutex.Unlock()
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*20)
 	defer cancel()
-	return a.conn.Write(ctx, websocket.MessageBinary, b)
+
+	return writeBuffers(ctx, a.conn, bufs)
 }
 
 // ONLY USE THIS WHEN IMPLEMENTING A TRANSPORTER.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"net"
 	"sync"
 
 	"github.com/tinylib/msgp/msgp"
@@ -117,7 +118,7 @@ func (r *Router[D]) Use(subroute string, middleware func(c *Ctx[D]) error) *Rout
 // Handle is called by transporters to handle incoming requests.
 //
 // ONLY USE THIS IN A TRANSPORTER IMPLEMENTATION, THIS IS NOT MEANT TO BE USED BY USERS OF THE LIBRARY.
-func (r *Router[D]) Handle(reqReader io.Reader, session *Session[D]) ([]byte, []func(), error) {
+func (r *Router[D]) Handle(reqReader io.Reader, session *Session[D]) (net.Buffers, []func(), error) {
 	c := &Ctx[D]{
 		id:      -1,
 		reqData: []byte{},
@@ -174,7 +175,7 @@ func (r *Router[D]) Handle(reqReader io.Reader, session *Session[D]) ([]byte, []
 }
 
 // handleRoute runs the middlewares and the handler of a route and returns the response.
-func (r *Router[D]) handleRoute(c *Ctx[D], routeData exportedRoute[D]) ([]byte, []func()) {
+func (r *Router[D]) handleRoute(c *Ctx[D], routeData exportedRoute[D]) (net.Buffers, []func()) {
 	// Run middlewares
 	for _, middleware := range routeData.middlewares {
 		if err := middleware(c); err != nil {
