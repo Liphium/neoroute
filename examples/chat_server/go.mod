@@ -34,6 +34,7 @@ require (
 	charm.land/bubbles/v2 v2.2.1 // indirect
 	charm.land/bubbletea/v2 v2.0.9 // indirect
 	charm.land/lipgloss/v2 v2.0.6 // indirect
+	github.com/Liphium/neoroute/pkg/shared v0.1.0-rc.1 // indirect
 	github.com/Unbreathable/nowandlater v1.0.0 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
@@ -58,3 +59,5 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 )
+
+replace github.com/Liphium/neoroute/pkg/shared => ../../pkg/shared

@@ -3,6 +3,7 @@ module github.com/Liphium/neoroute/v2
 go 1.27
 
 require (
+	github.com/Liphium/neoroute/pkg/shared v0.1.0-rc.1
 	github.com/google/go-cmp v0.7.0
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.40.0
@@ -68,3 +69,5 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
+
+replace github.com/Liphium/neoroute/pkg/shared => ./pkg/shared

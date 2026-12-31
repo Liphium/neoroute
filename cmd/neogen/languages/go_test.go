@@ -80,6 +80,7 @@ func TestGoRuntime(t *testing.T) {
 		t.Log(string(output))
 	}
 	for module, path := range map[string]string{
+		"github.com/Liphium/neoroute/pkg/shared":                      filepath.Join(root, "pkg/shared"),
 		"github.com/Liphium/neoroute/v2":                              root,
 		"github.com/Liphium/neoroute/client/sdk/v2":                   filepath.Join(root, "client/sdk"),
 		"github.com/Liphium/neoroute/client/transporter/http/v2":      filepath.Join(root, "client/transporter/http"),

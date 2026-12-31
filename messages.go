@@ -3,21 +3,20 @@ package neoroute
 import (
 	"net"
 
+	"github.com/Liphium/neoroute/pkg/shared"
 	"github.com/tinylib/msgp/msgp"
 )
 
 const (
-	messageTypeResponse = 0
-	messageTypeEvent    = 1
+	messageTypeResponse = shared.MessageTypeResponse
+	messageTypeEvent    = shared.MessageTypeEvent
 )
 
-//go:generate msgp -unexported
-
-//msgp:tuple message
-type message struct {
-	Type int    `msg:"type"` // Response or event
-	Data []byte `msg:"data"`
-}
+type (
+	message  = shared.Message
+	request  = shared.Request
+	response = shared.Response
+)
 
 // messageEvent encodes an event into vectored buffers [header, data] without copying data.
 func messageEvent(ev event) net.Buffers {

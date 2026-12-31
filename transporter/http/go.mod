@@ -11,8 +11,11 @@ require (
 )
 
 require (
+	github.com/Liphium/neoroute/pkg/shared v0.1.0-rc.1 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/philhofer/fwd v1.2.0 // indirect
 	github.com/tinylib/msgp v1.6.4 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 )
+
+replace github.com/Liphium/neoroute/pkg/shared => ../../pkg/shared

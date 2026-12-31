@@ -1,0 +1,21 @@
+{
+  "module-prefix": "github.com/Liphium/neoroute",
+  "dependency-tree": [
+    [
+      { "path": "pkg/shared", "version": "v0" }
+    ],
+    [
+      { "path": ".", "version": "v2" },
+      { "path": "client/sdk", "version": "v2" }
+    ],
+    [
+      { "path": "client/transporter/http", "version": "v2" },
+      { "path": "client/transporter/websocket", "version": "v2" },
+      { "path": "transporter/http", "version": "v2" },
+      { "path": "transporter/websocket", "version": "v2" }
+    ],
+    [
+      { "path": "pkg/neodebug", "version": "v2" }
+    ]
+  ]
+}

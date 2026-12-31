@@ -26,6 +26,7 @@ require (
 )
 
 require (
+	github.com/Liphium/neoroute/pkg/shared v0.1.0-rc.1 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20260812204455-68fa937c71be // indirect
@@ -48,3 +49,5 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 )
+
+replace github.com/Liphium/neoroute/pkg/shared => ../shared
