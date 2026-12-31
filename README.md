@@ -5,7 +5,7 @@
 [![Documentation](https://img.shields.io/badge/docs-liphium.dev-blue)](https://liphium.dev/neoroute)
 [![Release](https://img.shields.io/github/v/release/Liphium/neoroute?include_prereleases&filter=v2.*&sort=semver)](https://github.com/Liphium/neoroute/releases)
 
-Neoroute is a **batteries-included remote procedure call (RPC) framework** for Golang, running exclusively on top of Web primitives (currently HTTP and WebSocket). With our rich tooling, you get **code generation**, an **interactive debugger** for sending requests and a lot more with minimal setup. We have everything you love about RPC and web frameworks, all in one **fully integrated package and ecosystem**.
+Neoroute is a **batteries-included remote procedure call (RPC) framework** for Golang, running on any protocol you implement (currently HTTP and WebSocket). With our rich tooling, you get **code generation**, an **interactive debugger** for sending requests and a lot more with minimal setup. We have everything you love about RPC and web frameworks, all in one **fully integrated package and ecosystem**.
 
 ## Installation
 
