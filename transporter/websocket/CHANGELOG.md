@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0](https://github.com/Liphium/neoroute/compare/transporter/websocket/v2.0.0-rc.1...transporter/websocket/v2.0.0) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* release 2.0.0 ([7bf38e1](https://github.com/Liphium/neoroute/commit/7bf38e1abdcf0e09b17cabc68a3e8897c36a68ec))
+
 ## [2.0.0-rc.1](https://github.com/Liphium/neoroute/compare/transporter/websocket/v1.0.0...transporter/websocket/v2.0.0-rc.1) (2026-11-08)
 
 
