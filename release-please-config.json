@@ -36,8 +36,7 @@
 		"pkg/shared": {
 			"release-type": "go",
 			"include-v-in-tag": true,
-			"component": "pkg/shared",
-			"initial-version": "0.1.0-rc.1"
+			"component": "pkg/shared"
 		},
 		"pkg/neodebug": {
 			"release-type": "go",
