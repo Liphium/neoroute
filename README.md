@@ -1,6 +1,6 @@
 # Neoroute
 
-![Coverage](https://img.shields.io/badge/Coverage-58.4%25-yellow)
+![Coverage](https://img.shields.io/badge/Coverage-55.1%25-yellow)
 [![Go Reference](https://pkg.go.dev/badge/github.com/Liphium/neoroute/v2.svg)](https://pkg.go.dev/github.com/Liphium/neoroute/v2)
 [![Documentation](https://img.shields.io/badge/docs-liphium.dev-blue)](https://liphium.dev/neoroute)
 [![Release](https://img.shields.io/github/v/release/Liphium/neoroute?include_prereleases&filter=v2.*&sort=semver)](https://github.com/Liphium/neoroute/releases)
