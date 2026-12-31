@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0](https://github.com/Liphium/neoroute/compare/v2.0.0-rc.1...v2.0.0) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* switch to stable releases with pkg-releaser ([d04e98f](https://github.com/Liphium/neoroute/commit/d04e98f4d8a754d010341a14d3ac323e2d80f20a))
+
 ## [2.0.0-rc.1](https://github.com/Liphium/neoroute/compare/v1.2.0...v2.0.0-rc.1) (2026-11-08)
 
 
