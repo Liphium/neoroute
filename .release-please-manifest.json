@@ -1,5 +1,5 @@
 {
-    ".": "2.0.0-rc.1",
+    ".": "2.0.0",
     "client/sdk": "2.0.0-rc.1",
     "client/transporter/http": "2.0.0-rc.1",
     "client/transporter/websocket": "2.0.0-rc.2",
