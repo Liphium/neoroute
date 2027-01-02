@@ -2,6 +2,9 @@
   "module-prefix": "github.com/Liphium/neoroute",
   "dependency-tree": [
     [
+      { "path": "pkg/shared", "version": "v0" }
+    ],
+    [
       { "path": ".", "version": "v2" },
       { "path": "client/sdk", "version": "v2" }
     ],

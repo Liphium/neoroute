@@ -32,6 +32,7 @@ func TestGenerate(t *testing.T) {
 
 	// Add replaces
 	replaces := []string{
+		fmt.Sprintf("github.com/Liphium/neoroute/pkg/shared=%s/pkg/shared", projectDir),
 		fmt.Sprintf("github.com/Liphium/neoroute/v2=%s", projectDir),
 		fmt.Sprintf("github.com/Liphium/neoroute/client/sdk/v2=%s/client/sdk", projectDir),
 		fmt.Sprintf("github.com/Liphium/neoroute/client/transporter/http/v2=%s/client/transporter/http", projectDir),

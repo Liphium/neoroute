@@ -1,67 +1,58 @@
 package neoroute
 
 import (
-	"fmt"
+	"net"
+
+	"github.com/Liphium/neoroute/pkg/shared"
+	"github.com/tinylib/msgp/msgp"
 )
 
 const (
-	messageTypeResponse = 0
-	messageTypeEvent    = 1
+	messageTypeResponse = shared.MessageTypeResponse
+	messageTypeEvent    = shared.MessageTypeEvent
 )
 
-//go:generate msgp -unexported
+type (
+	message  = shared.Message
+	request  = shared.Request
+	response = shared.Response
+)
 
-//msgp:tuple message
-type message struct {
-	Type int    `msg:"type"` // Response or event
-	Data []byte `msg:"data"`
+// messageEvent encodes an event into vectored buffers [header, data] without copying data.
+func messageEvent(ev event) net.Buffers {
+	var innerBuf [64]byte
+	innerHdr := append(innerBuf[:0], 0x92)
+	innerHdr = msgp.AppendString(innerHdr, ev.Name)
+	innerHdr = msgp.AppendBytesHeader(innerHdr, uint32(len(ev.Data)))
+
+	return wrapMessage(messageTypeEvent, innerHdr, ev.Data)
 }
 
-// messageEvent marshals an event into a message.
-func messageEvent(event event) []byte {
+// messageResponse encodes a response into vectored buffers [header, data] without copying data.
+func messageResponse(resp response) net.Buffers {
+	var innerBuf [32]byte
+	innerHdr := append(innerBuf[:0], 0x94)
+	innerHdr = msgp.AppendInt(innerHdr, resp.Id)
+	innerHdr = msgp.AppendBool(innerHdr, resp.HasData)
+	innerHdr = msgp.AppendBool(innerHdr, resp.IsError)
+	innerHdr = msgp.AppendBytesHeader(innerHdr, uint32(len(resp.Data)))
 
-	// Marshal event data
-	eventData, err := event.MarshalMsg(nil)
-	if err != nil {
-		// This should never happen. If this fails for you please open a bug report on our github.
-		panic(fmt.Sprintf("failed to marshal event data: %v, This should never happen. If this fails for you please open a bug report on our github.", err))
-	}
-
-	msg := message{
-		Type: messageTypeEvent,
-		Data: eventData,
-	}
-
-	msgBytes, err := msg.MarshalMsg(nil)
-	if err != nil {
-		// This should never happen. If this fails for you please open a bug report on our github.
-		panic(fmt.Sprintf("failed to marshal event message: %v, This should never happen. If this fails for you please open a bug report on our github.", err))
-	}
-
-	return msgBytes
+	return wrapMessage(messageTypeResponse, innerHdr, resp.Data)
 }
 
-// messageResponse marshals a response into a message.
-func messageResponse(resp response) []byte {
+// wrapMessage builds the outer+inner headers and returns [hdr, data] without copying data.
+func wrapMessage(msgType int, innerHdr, data []byte) net.Buffers {
+	innerLen := len(innerHdr) + len(data)
 
-	// Marshal response data
-	respData, err := resp.MarshalMsg(nil)
-	if err != nil {
-		// This should never happen. If this fails for you please open a bug report on our github.
-		panic(fmt.Sprintf("failed to marshal response: %v, This should never happen. If this fails for you please open a bug report on our github.", err))
+	// Max outer header size: 1 (array) + 9 (int) + 5 (bin32 header) = 15 bytes.
+	hdr := make([]byte, 0, 15+len(innerHdr))
+	hdr = append(hdr, 0x92)
+	hdr = msgp.AppendInt(hdr, msgType)
+	hdr = msgp.AppendBytesHeader(hdr, uint32(innerLen))
+	hdr = append(hdr, innerHdr...)
+
+	if len(data) == 0 {
+		return net.Buffers{hdr}
 	}
-
-	msg := message{
-		Type: messageTypeResponse,
-		Data: respData,
-	}
-
-	msgBytes, err := msg.MarshalMsg(nil)
-	if err != nil {
-
-		// This should never happen. If this fails for you please open a bug report on our github.
-		panic(fmt.Sprintf("failed to marshal response message: %v, This should never happen. If this fails for you please open a bug report on our github.", err))
-	}
-
-	return msgBytes
+	return net.Buffers{hdr, data}
 }

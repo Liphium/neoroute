@@ -3,6 +3,7 @@ package neoroute
 import (
 	"bytes"
 	"fmt"
+	"net"
 
 	"github.com/tinylib/msgp/msgp"
 )
@@ -174,11 +175,11 @@ func executeRunAfters(runAfters []func()) {
 }
 
 // handleResponseData unmarshals the response data and returns it.
-func handleResponseData(respBytes []byte) (response, error) {
+func handleResponseData(respBytes net.Buffers) (response, error) {
 	var resp response
 
 	var msg message
-	if _, err := msg.UnmarshalMsg(respBytes); err != nil {
+	if _, err := msg.UnmarshalMsg(bytes.Join(respBytes, nil)); err != nil {
 		return resp, fmt.Errorf("failed to unmarshal message data: %v", err)
 	}
 
@@ -189,7 +190,7 @@ func handleResponseData(respBytes []byte) (response, error) {
 }
 
 // handleRequestData marshals the request data and prepares it for the router.
-func handleRequestData[D any, RQ msgp.Marshaler](r *Router[D], session *Session[D], route string, req RQ) ([]byte, []func(), error) {
+func handleRequestData[D any, RQ msgp.Marshaler](r *Router[D], session *Session[D], route string, req RQ) (net.Buffers, []func(), error) {
 
 	data, err := marshalRequestData(req)
 	if err != nil {
@@ -200,7 +201,7 @@ func handleRequestData[D any, RQ msgp.Marshaler](r *Router[D], session *Session[
 }
 
 // makeRequest prepares and sends a request to the router, returning the response and any runAfter functions.
-func makeRequest[D any](r *Router[D], session *Session[D], route string, data []byte) ([]byte, []func(), error) {
+func makeRequest[D any](r *Router[D], session *Session[D], route string, data []byte) (net.Buffers, []func(), error) {
 	mReq := request{
 		Id:    1,
 		Route: route,

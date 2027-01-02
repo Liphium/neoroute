@@ -21,17 +21,6 @@ type RequestReader interface {
 	SetReadTimeout(time.Duration) error
 }
 
-// request is encoded as a msgp tuple: [id, route, data]. Order is guaranteed on the wire.
-//
-//msgp:tuple request
-type request struct {
-	Id    int    `msg:"id"`
-	Route string `msg:"route"`
-	Data  []byte `msg:"data"`
-}
-
-//go:generate msgp -unexported
-
 // readRequestHeader reads the tuple header, the id and route, and the size of the data without reading the data itself.
 //
 // It also returns the bytes that were already buffered after the header, these are the start of the body.

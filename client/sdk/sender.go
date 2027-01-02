@@ -3,6 +3,8 @@ package client
 import (
 	"fmt"
 	"sync"
+
+	"github.com/Liphium/neoroute/pkg/shared"
 )
 
 type Client struct {
@@ -10,7 +12,7 @@ type Client struct {
 	config    Config
 	sendFunc  func(data []byte) error
 	requestId int
-	waiters   map[int]chan response
+	waiters   map[int]chan shared.Response
 	receiver  map[string]func(*Ctx) // Only used with receiver
 }
 
@@ -24,7 +26,7 @@ func NewClient(config Config) *Client {
 	return &Client{
 		config:    config,
 		requestId: 0,
-		waiters:   make(map[int]chan response),
+		waiters:   make(map[int]chan shared.Response),
 		receiver:  make(map[string]func(*Ctx)),
 	}
 }
@@ -52,7 +54,7 @@ func (s *Client) SetSendFunc(sendFunc func(data []byte) error) {
 func (s *Client) Handle(reqData []byte) {
 
 	// Unmarshal request data to message
-	var message message
+	var message shared.Message
 	_, err := message.UnmarshalMsg(reqData)
 	if err != nil {
 		Logger.Info("failed to unmarshal message", "err", err)
@@ -72,7 +74,7 @@ func (s *Client) Handle(reqData []byte) {
 }
 
 func (s *Client) handleResponse(respBytes []byte) {
-	var resp response
+	var resp shared.Response
 	_, err := resp.UnmarshalMsg(respBytes)
 	if err != nil {
 		Logger.Info("failed to unmarshal response", "err", err)
@@ -96,7 +98,7 @@ func (s *Client) handleResponse(respBytes []byte) {
 }
 
 func (s *Client) handleEvent(eventBytes []byte) {
-	var ev event
+	var ev shared.Event
 	_, err := ev.UnmarshalMsg(eventBytes)
 	if err != nil {
 		Logger.Info("failed to unmarshal event", "err", err)
@@ -126,13 +128,13 @@ func (s *Client) removeResponseWaiter(reqId int) {
 	s.mutex.Unlock()
 }
 
-func (s *Client) sendRequest(route string, reqData []byte, wantResponse bool) (chan response, int, error) {
+func (s *Client) sendRequest(route string, reqData []byte, wantResponse bool) (chan shared.Response, int, error) {
 	reqId := s.getRequestId()
 	s.mutex.Lock()
 	sendFunc := s.sendFunc
 	s.mutex.Unlock()
 
-	req := request{
+	req := shared.Request{
 		Id:    reqId,
 		Route: route,
 		Data:  reqData,
@@ -144,9 +146,9 @@ func (s *Client) sendRequest(route string, reqData []byte, wantResponse bool) (c
 	}
 
 	// Set response channel
-	var respChan chan response
+	var respChan chan shared.Response
 	if wantResponse {
-		respChan = make(chan response)
+		respChan = make(chan shared.Response)
 		s.mutex.Lock()
 		s.waiters[reqId] = respChan
 		s.mutex.Unlock()

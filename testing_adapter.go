@@ -1,12 +1,16 @@
 package neoroute
 
 import (
+	"bytes"
 	"fmt"
+	"net"
 	"slices"
 	"sync"
 
 	"github.com/tinylib/msgp/msgp"
 )
+
+var _ Adapter = &TestingAdapter{}
 
 // TestingAdapter is an adapter that collects sent events for testing purposes.
 type TestingAdapter struct {
@@ -92,10 +96,11 @@ func (a *TestingAdapter) unmarshalEvents() ([]event, error) {
 // Send stores the given bytes in the adapter.
 // This implements the Send function of the Adapter interface
 // and would normally Send the bytes to the client.
-func (a *TestingAdapter) Send(b []byte) error {
+func (a *TestingAdapter) Send(b net.Buffers) error {
 	a.sendMutex.Lock()
 	defer a.sendMutex.Unlock()
-	a.receivedMessages = append(a.receivedMessages, b)
+
+	a.receivedMessages = append(a.receivedMessages, bytes.Join(b, nil))
 	return nil
 }
 

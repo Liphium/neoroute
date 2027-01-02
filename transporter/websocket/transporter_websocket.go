@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"sync"
 	"time"
@@ -269,7 +270,7 @@ func (t *Transporter[D]) handleSession(session *wsSession[D]) {
 		if resp != nil {
 			session.sendMutex.Lock()
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second*20)
-			err = conn.Write(ctx, websocket.MessageBinary, resp)
+			err = writeBuffers(ctx, conn, resp)
 			cancel()
 			session.sendMutex.Unlock()
 			if err != nil {
@@ -283,8 +284,26 @@ func (t *Transporter[D]) handleSession(session *wsSession[D]) {
 	}
 }
 
+// writeBuffers writes multiple buffers to the websocket connection in one message.
+func writeBuffers(ctx context.Context, conn *websocket.Conn, bufs net.Buffers) error {
+	// This makes sure we can send multiple buffers in one message without copying
+	w, err := conn.Writer(ctx,
+		websocket.MessageBinary)
+	if err != nil {
+		return err
+	}
+	for _, b := range bufs {
+		if _, err := w.Write(b); err !=
+			nil {
+			_ = w.Close()
+			return err
+		}
+	}
+	return w.Close()
+}
+
 // readRequest scopes timeout cleanup to a single message, including partial messages.
-func (t *Transporter[D]) readRequest(session *wsSession[D]) ([]byte, []func(), error) {
+func (t *Transporter[D]) readRequest(session *wsSession[D]) (net.Buffers, []func(), error) {
 	ctx, cancel := context.WithCancel(session.ctx)
 	defer cancel()
 	var timer *time.Timer
